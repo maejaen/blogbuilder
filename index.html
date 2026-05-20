@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ceries Blog Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --orange: #E8622A; --orange-hover: #d4561f;
+  --orange-light: #FDF1EB; --orange-border: #f0c4aa;
+  --purple: #4B3F8A; --purple-light: #F0EEF9; --purple-border: #b8b0d8;
+  --ink: #111111; --muted: #888; --border: #E4E0DA;
+  --bg: #F7F5F2; --white: #ffffff; --card: #FAFAF8; --radius: 10px;
+  --font: 'Poppins', -apple-system, sans-serif;
+  --sidebar: 460px; --topbar-h: 58px;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--ink); min-height: 100vh; font-size: 14px; }
+
+/* ── TOPBAR ─────────────────────────────────────────────── */
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 200; height: var(--topbar-h); background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; gap: 12px; }
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.logo { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+.logo em { color: var(--orange); font-style: normal; }
+.version-badge { font-size: 10px; font-weight: 600; background: var(--orange-light); color: var(--orange); padding: 2px 8px; border-radius: 20px; letter-spacing: 0.05em; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+/* ── BUTTONS ─────────────────────────────────────────────── */
+.btn { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font); font-size: 12.5px; font-weight: 600; border-radius: 8px; padding: 7px 15px; cursor: pointer; border: 1.5px solid transparent; transition: all 0.15s; white-space: nowrap; letter-spacing: -0.01em; }
+.btn-ghost { background: transparent; border-color: var(--border); color: #666; }
+.btn-ghost:hover { background: var(--bg); color: var(--ink); }
+.btn-orange { background: var(--orange); color: white; border-color: var(--orange); }
+.btn-orange:hover { background: var(--orange-hover); }
+.btn-purple { background: var(--purple); color: white; border-color: var(--purple); }
+.btn-purple:hover { background: #3d3270; }
+.btn-ink { background: var(--ink); color: white; border-color: var(--ink); }
+.btn-ink:hover { background: #333; }
+.btn-sm { font-size: 11.5px; padding: 5px 11px; border-radius: 6px; }
+.btn-add { background: transparent; border: 1.5px dashed var(--border); color: var(--muted); width: 100%; justify-content: center; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font); transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+.btn-add:hover { border-color: var(--orange); color: var(--orange); background: var(--orange-light); }
+.btn-add.quote-add:hover { border-color: var(--purple); color: var(--purple); background: var(--purple-light); }
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.layout { display: grid; grid-template-columns: var(--sidebar) 1fr; min-height: calc(100vh - var(--topbar-h)); margin-top: var(--topbar-h); }
+
+/* ── FORM PANEL ─────────────────────────────────────────── */
+.form-panel { background: var(--white); border-right: 1px solid var(--border); height: calc(100vh - var(--topbar-h)); overflow-y: auto; position: sticky; top: var(--topbar-h); }
+.form-inner { padding: 20px; }
+.autofill-banner { background: linear-gradient(135deg, #FDF1EB 0%, #F0EEF9 100%); border: 1.5px solid var(--orange-border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.autofill-icon { font-size: 22px; flex-shrink: 0; }
+.autofill-text { flex: 1; }
+.autofill-text strong { font-size: 12.5px; font-weight: 700; color: var(--ink); display: block; margin-bottom: 2px; }
+.autofill-text span { font-size: 11.5px; color: var(--muted); }
+.section-block { margin-bottom: 10px; border-radius: var(--radius); overflow: hidden; border: 1.5px solid var(--border); }
+.section-block.highlight { border-color: var(--orange-border); }
+.section-head { display: flex; align-items: center; gap: 9px; padding: 11px 14px; background: var(--card); cursor: pointer; user-select: none; transition: background 0.12s; }
+.section-head:hover { background: var(--bg); }
+.sect-num { width: 22px; height: 22px; border-radius: 6px; background: var(--orange); color: white; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sect-num.purple { background: var(--purple); }
+.sect-num.gray { background: #aaa; }
+.sect-num.teal { background: #0e7490; }
+.section-head-label { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.sect-actions { display: flex; align-items: center; gap: 5px; }
+.sect-del { background: none; border: none; cursor: pointer; color: #ccc; font-size: 14px; padding: 2px 4px; border-radius: 4px; transition: color 0.12s; line-height: 1; }
+.sect-del:hover { color: #e05555; }
+.sect-chevron { font-size: 9px; color: var(--muted); transition: transform 0.2s; flex-shrink: 0; }
+.sect-chevron.open { transform: rotate(180deg); }
+.section-body { padding: 14px; display: none; border-top: 1px solid var(--border); }
+.section-body.open { display: block; }
+.field { margin-bottom: 12px; }
+.field:last-child { margin-bottom: 0; }
+.field > label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #666; margin-bottom: 5px; letter-spacing: 0.03em; text-transform: uppercase; }
+.field > label .opt { font-weight: 400; color: #bbb; text-transform: none; font-size: 10.5px; letter-spacing: 0; }
+input[type="text"], textarea { width: 100%; font-family: var(--font); font-size: 12.5px; color: var(--ink); background: var(--bg); border: 1.5px solid var(--border); border-radius: 7px; padding: 8px 11px; outline: none; transition: border-color 0.15s, box-shadow 0.15s; resize: vertical; }
+input[type="text"]:focus, textarea:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232,98,42,0.1); }
+textarea { min-height: 80px; line-height: 1.55; }
+textarea.tall { min-height: 110px; }
+.opt-box { background: var(--bg); border: 1.5px dashed var(--border); border-radius: 8px; padding: 11px; margin-top: 6px; }
+.opt-box.tip-box { border-color: var(--orange-border); background: var(--orange-light); }
+.opt-box.quote-box { border-color: var(--purple-border); background: var(--purple-light); }
+.opt-box-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.opt-box-label-left { display: flex; align-items: center; gap: 5px; }
+.opt-box.tip-box .opt-box-label { color: var(--orange); }
+.opt-box.quote-box .opt-box-label { color: var(--purple); }
+.opt-box textarea { background: white; min-height: 60px; }
+.opt-box.tip-box textarea { border-color: var(--orange-border); }
+.opt-box.tip-box textarea:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232,98,42,0.1); }
+.opt-box.quote-box textarea { border-color: var(--purple-border); }
+.opt-box.quote-box textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(75,63,138,0.1); }
+.tq-form-area { margin-top: 8px; }
+.upload-wrap { border: 1.5px dashed var(--border); border-radius: 8px; text-align: center; padding: 14px; cursor: pointer; position: relative; overflow: hidden; background: var(--bg); transition: all 0.15s; }
+.upload-wrap:hover { border-color: var(--orange); background: var(--orange-light); }
+.upload-wrap.filled { border-style: solid; border-color: var(--orange); padding: 6px; }
+.upload-wrap input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-wrap-placeholder p { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.upload-thumb { width: 100%; max-height: 100px; object-fit: cover; border-radius: 5px; display: none; }
+.upload-wrap.filled .upload-thumb { display: block; }
+.upload-wrap.filled .upload-wrap-placeholder { display: none; }
+.upload-clear { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 4px; font-size: 10px; padding: 2px 6px; cursor: pointer; z-index: 2; display: none; }
+.upload-wrap.filled .upload-clear { display: block; }
+.img-pos-note { font-size: 10.5px; color: var(--muted); margin-top: 6px; font-style: italic; }
+.feat-post-entry { background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px; }
+.feat-post-entry-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.feat-post-field { margin-bottom: 8px; }
+.feat-post-field label { font-size: 10px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; display: block; }
+.feat-post-field input[type="text"] { font-size: 12px; padding: 6px 10px; }
+.feat-post-field textarea { min-height: 50px; font-size: 12px; padding: 6px 10px; }
+
+/* ── PREVIEW PANEL (dark) ───────────────────────────────── */
+.preview-panel { display: flex; overflow: hidden; background: #0a0a0a; }
+
+/* TOC sidebar */
+.toc-sidebar { width: 148px; flex-shrink: 0; height: calc(100vh - var(--topbar-h)); overflow-y: auto; background: #0f0f0f; border-right: 1px solid #1c1c1c; padding: 22px 0; }
+.toc-header { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #3a3a3a; padding: 0 14px; margin-bottom: 12px; }
+.toc-item { display: block; padding: 6px 14px; font-size: 10.5px; font-weight: 500; color: #4a4a4a; cursor: pointer; background: none; border: none; width: 100%; text-align: left; font-family: var(--font); border-left: 2px solid transparent; transition: all 0.13s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toc-item:hover { color: var(--orange); background: rgba(232,98,42,0.07); border-left-color: rgba(232,98,42,0.4); }
+.toc-item.toc-active { color: var(--orange); border-left-color: var(--orange); font-weight: 600; }
+.toc-item.toc-fixed { font-size: 9.5px; color: #3a3a3a; }
+.toc-divider { height: 1px; background: #1a1a1a; margin: 8px 14px; }
+
+/* Preview center */
+.preview-center { flex: 1; overflow-y: auto; padding: 20px 16px; min-width: 0; height: calc(100vh - var(--topbar-h)); }
+.preview-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.preview-top-label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #383838; }
+
+/* ── POST CARD (dark blog) ──────────────────────────────── */
+.post-card { background: #111; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 48px rgba(0,0,0,0.6); max-width: 1000px; margin: 0 auto; color: #e0e0e0; font-family: var(--font); }
+
+/* Blog nav */
+.blog-nav { display: flex; align-items: center; gap: 14px; padding: 12px 28px; background: #0e0e0e; border-bottom: 1px solid #1a1a1a; }
+.blog-nav-logo { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+.blog-nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+.blog-nav-dot:nth-child(2) { opacity: 0.65; }
+.blog-nav-dot:nth-child(3) { opacity: 0.35; }
+.blog-nav-dot:nth-child(4) { opacity: 0.18; }
+.blog-nav-links { flex: 1; font-size: 10.5px; color: #555; letter-spacing: 0.01em; display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+.blog-nav-sep { margin: 0 8px; color: #2a2a2a; }
+.blog-nav-link { color: #666; cursor: pointer; transition: color 0.12s; }
+.blog-nav-link:hover { color: #999; }
+.blog-nav-cta { font-size: 10px; font-weight: 600; color: #bbb; border: 1px solid #2a2a2a; border-radius: 5px; padding: 5px 13px; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: border-color 0.12s; }
+.blog-nav-cta:hover { border-color: var(--orange); color: var(--orange); }
+
+/* Hero */
+.pc-hero { padding: 52px 48px 40px; background: #0e0e0e; }
+.pc-h1 { font-size: 2.7rem; font-weight: 700; line-height: 1.13; letter-spacing: -0.035em; color: #fff; margin-bottom: 18px; }
+.pc-h1 .em { color: var(--orange); }
+.pc-empty { font-style: italic; color: #2e2e2e; }
+.blog-hero-meta { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: #555; margin-bottom: 30px; flex-wrap: wrap; }
+.blog-hero-meta strong { color: #888; font-weight: 500; }
+.blog-hero-img-placeholder { background: #181818; border: 1px solid #222; border-radius: 10px; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #2e2e2e; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; gap: 10px; }
+.blog-hero-img-placeholder .upload-hint { font-size: 9.5px; color: #252525; font-weight: 400; letter-spacing: 0.02em; text-transform: none; }
+.pc-hero-img-block { position: relative; }
+.pc-hero-img-block:hover .img-pos-btn { opacity: 1; }
+.pc-hero-img { width: 100%; border-radius: 10px; display: block; max-height: 340px; object-fit: cover; }
+
+/* Draggable pos button */
+.img-pos-btn { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.8); color: white; border: none; border-radius: 6px; font-size: 10.5px; font-weight: 600; padding: 5px 12px; cursor: pointer; font-family: var(--font); opacity: 0; transition: opacity 0.15s; z-index: 5; white-space: nowrap; }
+.img-pos-btn:hover { background: var(--orange); opacity: 1 !important; }
+
+/* Content row */
+.blog-content-row { display: grid; grid-template-columns: 1fr 220px; background: #111; }
+.blog-main { padding: 36px 44px 28px; min-width: 0; }
+.blog-sidebar-inner { padding: 28px 15px; border-left: 1px solid #191919; background: #0e0e0e; overflow: hidden; min-width: 0; }
+
+/* Intro / opening */
+.pc-opening { font-size: 13.5px; font-weight: 400; line-height: 1.8; color: #999; margin-bottom: 36px; }
+.pc-p { margin-bottom: 10px; }
+.pc-p:last-child { margin-bottom: 0; }
+
+/* Sections */
+.pc-section { margin-bottom: 36px; }
+.blog-section-header { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 13px; }
+.blog-section-diamond { color: var(--orange); font-size: 11px; margin-top: 5px; flex-shrink: 0; line-height: 1; }
+.pc-section-h { font-size: 1.05rem; font-weight: 700; color: #f0f0f0; line-height: 1.35; }
+.pc-section-body { font-size: 13px; font-weight: 400; line-height: 1.82; color: #999; }
+
+/* Quick tip — dark, orange border */
+.pc-tip { border: 1.5px solid rgba(232,98,42,0.5); border-radius: 8px; padding: 14px 16px; margin: 14px 0; background: rgba(232,98,42,0.05); color: #ccc; font-size: 12.5px; line-height: 1.65; }
+.pc-tip-label { font-size: 8px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); margin-bottom: 7px; display: block; }
+
+/* Pull quote */
+.pc-quote { border-left: 2.5px solid var(--orange); padding: 12px 18px; margin: 14px 0; font-size: 14px; font-weight: 500; color: #bbb; font-style: italic; background: #181818; border-radius: 0 8px 8px 0; line-height: 1.65; }
+
+/* Section image */
+.pc-img-block { position: relative; margin: 14px 0; }
+.pc-img-block:hover .img-pos-btn { opacity: 1; }
+.pc-section-img { width: 100%; border-radius: 8px; display: block; }
+.pc-img-placeholder { background: #181818; border: 1px solid #222; border-radius: 8px; height: 140px; display: flex; align-items: center; justify-content: center; color: #2a2a2a; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Drag */
+.tq-container { margin-top: 10px; }
+.tq-item { display: flex; align-items: flex-start; gap: 5px; border-radius: 8px; transition: opacity 0.15s; }
+.tq-item > .tq-handle { flex-shrink: 0; width: 16px; color: #2e2e2e; font-size: 14px; cursor: grab; margin-top: 4px; user-select: none; transition: color 0.12s; }
+.tq-item:hover > .tq-handle { color: var(--orange); }
+.tq-item > .tq-handle:active { cursor: grabbing; }
+.tq-item.tq-dragging { opacity: 0.3; }
+.tq-item > * { flex: 1; min-width: 0; }
+.tq-item > .tq-handle { flex: none; }
+.tq-drop-zone { height: 4px; border-radius: 4px; margin: 3px 0; transition: all 0.15s; }
+.tq-drop-zone.dz-visible { height: 22px; border: 2px dashed rgba(232,98,42,0.25); background: rgba(232,98,42,0.03); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.tq-drop-zone.dz-visible::after { content: 'Drop here'; font-size: 9px; color: rgba(232,98,42,0.45); font-weight: 700; font-family: var(--font); text-transform: uppercase; letter-spacing: 0.1em; }
+.tq-drop-zone.dz-hover { background: rgba(232,98,42,0.09); border-color: var(--orange); }
+
+/* Author bar */
+.blog-author-bar { display: flex; align-items: center; gap: 12px; padding: 20px 0; border-top: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; margin-bottom: 22px; }
+.blog-author-avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: white; flex-shrink: 0; font-family: var(--font); }
+.blog-author-info { min-width: 0; }
+.blog-author-name { font-size: 12.5px; font-weight: 600; color: #e0e0e0; }
+.blog-author-date { font-size: 10.5px; color: #444; margin-top: 3px; }
+
+/* Read more */
+.pc-readmore { background: #161616; border: 1px solid #1e1e1e; border-radius: 10px; padding: 20px 22px; }
+.pc-readmore-label { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #444; margin-bottom: 12px; }
+.pc-link { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1e1e1e; font-size: 12.5px; color: #888; line-height: 1.45; }
+.pc-link:last-child { border-bottom: none; }
+.pc-link-arrow { color: var(--orange); flex-shrink: 0; font-weight: 700; margin-top: 1px; }
+
+/* CTA full-width */
+.pc-cta-wrap { padding: 48px 48px 44px; background: #0e0e0e; border-top: 1px solid #191919; }
+.blog-cta-eyebrow { font-size: 8.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+.blog-cta-headline { font-size: 2rem; font-weight: 700; color: #fff; line-height: 1.18; letter-spacing: -0.025em; margin-bottom: 12px; }
+.blog-cta-body { font-size: 13px; color: #666; line-height: 1.72; margin-bottom: 22px; max-width: 520px; }
+.blog-cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.blog-cta-btn1 { background: var(--orange); color: white; font-size: 10.5px; font-weight: 700; padding: 11px 22px; border-radius: 6px; cursor: pointer; letter-spacing: 0.07em; text-transform: uppercase; border: none; font-family: var(--font); transition: background 0.12s; }
+.blog-cta-btn1:hover { background: var(--orange-hover); }
+.blog-cta-btn2 { background: transparent; color: #bbb; border: 1.5px solid #333; font-size: 10.5px; font-weight: 700; padding: 11px 22px; border-radius: 6px; cursor: pointer; letter-spacing: 0.07em; text-transform: uppercase; font-family: var(--font); transition: border-color 0.12s; }
+.blog-cta-btn2:hover { border-color: #555; }
+
+/* Sidebar */
+.blog-sb-label { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #3a3a3a; margin-bottom: 12px; }
+.blog-sb-section { margin-bottom: 18px; }
+.blog-sb-card { display: flex; gap: 9px; margin-bottom: 11px; cursor: pointer; }
+.blog-sb-card:last-child { margin-bottom: 0; }
+.blog-sb-card-img { width: 58px; height: 44px; background: #1e1e1e; border-radius: 5px; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.blog-sb-card-body { flex: 1; min-width: 0; }
+.blog-sb-card-date { font-size: 9px; color: #3a3a3a; margin-bottom: 3px; }
+.blog-sb-card-title { font-size: 10.5px; font-weight: 600; color: #aaa; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.12s; }
+.blog-sb-card:hover .blog-sb-card-title { color: #ddd; }
+.blog-sb-empty { font-size: 10px; color: #2e2e2e; font-style: italic; padding: 6px 0; }
+.blog-sb-divider { height: 1px; background: #191919; margin: 16px 0; }
+
+/* Share pills */
+.blog-sb-share { margin-top: 4px; }
+.blog-share-pill { display: flex; align-items: center; gap: 8px; padding: 7px 9px; background: #161616; border: 1px solid #1c1c1c; border-radius: 6px; color: #999; font-size: 9.5px; margin-bottom: 5px; cursor: pointer; transition: border-color 0.12s; }
+.blog-share-pill:hover { border-color: #2e2e2e; }
+.blog-share-pill-icon { width: 18px; height: 18px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; font-weight: 700; color: white; }
+.share-fb .blog-share-pill-icon { background: #1877f2; }
+.share-li .blog-share-pill-icon { background: #0a66c2; }
+.share-tw .blog-share-pill-icon { background: #111; border: 1px solid #333; }
+.share-ig .blog-share-pill-icon { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); }
+
+/* More from blog */
+.blog-more { border-top: 1px solid #191919; padding: 32px 44px 36px; background: #0f0f0f; }
+.blog-more-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.blog-more-title { font-size: 14px; font-weight: 700; color: #e0e0e0; }
+.blog-more-viewall { font-size: 11.5px; color: var(--orange); cursor: pointer; font-weight: 500; }
+.blog-more-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.blog-more-card { background: #171717; border-radius: 10px; overflow: hidden; cursor: pointer; transition: background 0.12s; }
+.blog-more-card:hover { background: #1c1c1c; }
+.blog-more-card-img { height: 78px; background: #1e1e1e; overflow: hidden; }
+.blog-more-card-body { padding: 12px; }
+.blog-more-card-tag { font-size: 7.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.13em; color: var(--orange); margin-bottom: 5px; }
+.blog-more-card-title { font-size: 11px; font-weight: 600; color: #ddd; line-height: 1.4; margin-bottom: 4px; }
+.blog-more-card-excerpt { font-size: 10px; color: #555; line-height: 1.42; }
+
+/* Scale banner */
+.blog-scale-banner { background: #0c0c0c; border-top: 1px solid #191919; padding: 22px 44px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.blog-scale-left { min-width: 0; }
+.blog-scale-eyebrow { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: var(--orange); margin-bottom: 3px; }
+.blog-scale-text { font-size: 12px; color: #555; }
+.blog-scale-link { font-size: 11.5px; color: var(--orange); cursor: pointer; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+
+/* Newsletter */
+.blog-newsletter { border-top: 1px solid #191919; padding: 44px 48px; text-align: center; background: #0e0e0e; }
+.blog-newsletter-title { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 8px; letter-spacing: -0.02em; }
+.blog-newsletter-sub { font-size: 12px; color: #555; margin-bottom: 22px; line-height: 1.55; }
+.blog-newsletter-form { display: flex; gap: 8px; max-width: 440px; margin: 0 auto; }
+.blog-newsletter-input { flex: 1; background: #1a1a1a; border: 1px solid #222; border-radius: 7px; padding: 11px 14px; color: #333; font-size: 12px; font-family: var(--font); }
+.blog-newsletter-btn { background: var(--orange); color: white; font-size: 12px; font-weight: 600; padding: 11px 22px; border-radius: 7px; cursor: pointer; white-space: nowrap; font-family: var(--font); transition: background 0.12s; }
+.blog-newsletter-btn:hover { background: var(--orange-hover); }
+
+/* Scrollbars */
+.form-panel::-webkit-scrollbar, .preview-center::-webkit-scrollbar, .toc-sidebar::-webkit-scrollbar { width: 5px; }
+.form-panel::-webkit-scrollbar-track, .preview-center::-webkit-scrollbar-track, .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+.form-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+.preview-center::-webkit-scrollbar-thumb, .toc-sidebar::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
+
+/* Toast */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a1a1a; border: 1px solid #333; color: white; font-family: var(--font); font-size: 13px; font-weight: 500; padding: 11px 22px; border-radius: 30px; z-index: 999; box-shadow: 0 8px 40px rgba(0,0,0,0.5); white-space: nowrap; transition: transform 0.35s cubic-bezier(.34,1.56,.64,1); pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Responsive */
+@media (max-width: 1200px) {
+  :root { --sidebar: 380px; }
+  .toc-sidebar { width: 120px; }
+  .blog-content-row { grid-template-columns: 1fr 190px; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .form-panel { position: static; height: auto; overflow-y: visible; }
+  .toc-sidebar { display: none; }
+  .preview-center { height: auto; padding: 12px; }
+  .pc-hero { padding: 32px 24px; }
+  .blog-main { padding: 24px; }
+  .blog-content-row { grid-template-columns: 1fr; }
+  .blog-sidebar-inner { display: none; }
+  .blog-more { padding: 24px; }
+  .blog-more-cards { grid-template-columns: 1fr 1fr; }
+  .blog-newsletter, .pc-cta-wrap, .blog-scale-banner { padding: 28px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">Ceries <em>Blog</em> Builder</div>
+    <div class="version-badge">v5.0</div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="clearAll()">✕ Clear all</button>
+    <button class="btn btn-purple" onclick="autofill()">⚡ Auto-fill Blog 1</button>
+    <button class="btn btn-orange" onclick="downloadPost()">⬇ Download post</button>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- ═══ FORM PANEL ════════════════════════════════════════════ -->
+<div class="form-panel">
+<div class="form-inner">
+
+  <div class="autofill-banner">
+    <div class="autofill-icon">⚡</div>
+    <div class="autofill-text">
+      <strong>One-click auto-fill</strong>
+      <span>Populates all fields from your blog draft instantly.</span>
+    </div>
+    <button class="btn btn-purple btn-sm" onclick="autofill()">Fill</button>
+  </div>
+
+  <!-- HERO -->
+  <div class="section-block highlight" id="block-hero">
+    <div class="section-head" onclick="toggle('body-hero','chev-hero')">
+      <div class="sect-num">H</div>
+      <span class="section-head-label">Hero</span>
+      <div class="sect-actions"><span class="sect-chevron open" id="chev-hero">▼</span></div>
+    </div>
+    <div class="section-body open" id="body-hero">
+      <div class="field"><label>Post Title</label><input type="text" id="postTitle" placeholder="Enter post title…" oninput="update()"></div>
+      <div class="field"><label>Title Emphasis <span class="opt">— shown in orange</span></label><input type="text" id="titleEmphasis" placeholder="Phrase to highlight in orange…" oninput="update()"></div>
+      <div class="field"><label>Author Name</label><input type="text" id="authorName" placeholder="e.g. The Ceries Team" oninput="update()"></div>
+      <div class="field"><label>Publish Date</label><input type="text" id="publishDate" placeholder="e.g. May 18, 2026" oninput="update()"></div>
+      <div class="field">
+        <label>Featured Image <span class="opt">— optional</span></label>
+        <div class="upload-wrap" id="wrap-heroImg">
+          <input type="file" accept="image/*" onchange="handleImg(this,'prev-heroImg','wrap-heroImg','pc-heroImg')">
+          <button class="upload-clear" onclick="clearImg(event,'prev-heroImg','wrap-heroImg','pc-heroImg')">✕</button>
+          <div class="upload-wrap-placeholder"><div style="font-size:20px">🖼</div><p>Click or drag &amp; drop</p></div>
+          <img id="prev-heroImg" class="upload-thumb" src="" alt="">
+        </div>
+        <div class="img-pos-note">🔁 Hover image in preview to toggle above/below title.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="section-block highlight" id="block-intro">
+    <div class="section-head" onclick="toggle('body-intro','chev-intro')">
+      <div class="sect-num">I</div>
+      <span class="section-head-label">Intro</span>
+      <div class="sect-actions"><span class="sect-chevron open" id="chev-intro">▼</span></div>
+    </div>
+    <div class="section-body open" id="body-intro">
+      <div class="field"><label>Opening Paragraph</label><textarea id="opening" class="tall" placeholder="Hook the reader — 60–100 words, direct and conversational…" oninput="update()"></textarea></div>
+    </div>
+  </div>
+
+  <!-- DYNAMIC SECTIONS -->
+  <div id="sections-container"></div>
+  <button class="btn-add" id="add-section-btn" onclick="addSection()" style="margin-bottom:10px">+ Add section</button>
+
+  <!-- CLOSING -->
+  <div class="section-block" id="block-closing">
+    <div class="section-head" onclick="toggle('body-closing','chev-closing')">
+      <div class="sect-num purple">S</div>
+      <span class="section-head-label">Wrapping Up / Closing</span>
+      <div class="sect-actions"><span class="sect-chevron open" id="chev-closing">▼</span></div>
+    </div>
+    <div class="section-body open" id="body-closing">
+      <div class="field"><label>Section Subheading <span class="opt">— optional</span></label><input type="text" id="closingSubheading" placeholder="e.g. Wrapping Up" oninput="update()"></div>
+      <div class="field"><label>Closing Paragraph</label><textarea id="closing" class="tall" placeholder="Summarize the key takeaway in 2–3 sentences…" oninput="update()"></textarea></div>
+      <div class="field" style="margin-top:12px;">
+        <label>Closing Image <span class="opt">— optional</span></label>
+        <div class="upload-wrap" id="wrap-closingImg">
+          <input type="file" accept="image/*" onchange="handleImg(this,'prev-closingImg','wrap-closingImg','pc-closingImg-store')">
+          <button class="upload-clear" onclick="clearImg(event,'prev-closingImg','wrap-closingImg','pc-closingImg-store')">✕</button>
+          <div class="upload-wrap-placeholder"><div style="font-size:18px">🖼</div><p>Click or drag &amp; drop</p></div>
+          <img id="prev-closingImg" class="upload-thumb" src="" alt="">
+        </div>
+        <div class="img-pos-note">🔁 Hover image in preview to toggle above/below text.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="section-block" id="block-cta">
+    <div class="section-head" onclick="toggle('body-cta','chev-cta')">
+      <div class="sect-num purple">C</div>
+      <span class="section-head-label">CTA</span>
+      <div class="sect-actions"><span class="sect-chevron open" id="chev-cta">▼</span></div>
+    </div>
+    <div class="section-body open" id="body-cta">
+      <div class="field"><label>CTA Body Copy</label><textarea id="cta" placeholder="Write 1–2 sentences inviting the reader to take the next step…" oninput="update()"></textarea></div>
+    </div>
+  </div>
+
+  <!-- READ MORE -->
+  <div class="section-block" id="block-readmore">
+    <div class="section-head" onclick="toggle('body-readmore','chev-readmore')">
+      <div class="sect-num gray">R</div>
+      <span class="section-head-label">Read More Links</span>
+      <div class="sect-actions"><span class="sect-chevron open" id="chev-readmore">▼</span></div>
+    </div>
+    <div class="section-body open" id="body-readmore">
+      <div class="field"><label>Link 1</label><input type="text" id="link1" placeholder="Related post title…" oninput="update()"></div>
+      <div class="field"><label>Link 2</label><input type="text" id="link2" placeholder="Related post title…" oninput="update()"></div>
+      <div class="field"><label>Link 3</label><input type="text" id="link3" placeholder="Related post title…" oninput="update()"></div>
+      <div class="field"><label>Link 4 <span class="opt">— optional</span></label><input type="text" id="link4" placeholder="Related post title…" oninput="update()"></div>
+      <div class="field"><label>Link 5 <span class="opt">— optional</span></label><input type="text" id="link5" placeholder="Related post title…" oninput="update()"></div>
+    </div>
+  </div>
+
+  <!-- FEATURED SIDEBAR POSTS -->
+  <div class="section-block" id="block-featured" style="margin-top:0px;">
+    <div class="section-head" onclick="toggle('body-featured','chev-featured')">
+      <div class="sect-num teal">F</div>
+      <span class="section-head-label">Featured &amp; Latest Sidebar</span>
+      <div class="sect-actions"><span class="sect-chevron open" id="chev-featured">▼</span></div>
+    </div>
+    <div class="section-body open" id="body-featured">
+      <div id="featured-posts-container"></div>
+      <button class="btn-add" onclick="addFeaturedPost()" style="margin-top:8px">+ Add post</button>
+    </div>
+  </div>
+
+</div>
+</div><!-- /form-panel -->
+
+<!-- ═══ PREVIEW PANEL ══════════════════════════════════════════ -->
+<div class="preview-panel">
+
+  <!-- TOC Sidebar -->
+  <div class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-header">On this page</div>
+    <div id="toc-list"></div>
+  </div>
+
+  <!-- Preview Center -->
+  <div class="preview-center" id="preview-center">
+    <div class="preview-top">
+      <span class="preview-top-label">Live preview — updates as you type</span>
+      <button class="btn btn-ink btn-sm" onclick="downloadPost()">⬇ Download post</button>
+    </div>
+
+      <!-- Hero (dynamic) -->
+      <div class="pc-hero" id="pc-hero"></div>
+
+      <!-- Content + Sidebar -->
+      <div class="blog-content-row">
+
+        <!-- Main content -->
+        <div class="blog-main">
+          <div class="pc-opening" id="pc-opening"><span class="pc-empty">Hook the reader here…</span></div>
+          <div id="pc-sections"></div>
+          <div id="pc-closing-wrap" style="display:none"></div>
+          <div class="blog-author-bar" id="blog-author-bar"></div>
+          <div id="pc-readmore" style="display:none"></div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="blog-sidebar-inner">
+          <div class="blog-sb-section">
+            <div class="blog-sb-label">Featured</div>
+            <div id="blog-featured-list"><div class="blog-sb-empty">Add posts in the sidebar form →</div></div>
+          </div>
+          <div class="blog-sb-divider"></div>
+          <div class="blog-sb-section">
+            <div class="blog-sb-label">Latest</div>
+            <div id="blog-latest-list"></div>
+          </div>
+          <div class="blog-sb-divider"></div>
+          <div class="blog-sb-share">
+            <div class="blog-sb-label">Share This Post</div>
+            <div class="blog-share-pill share-fb"><div class="blog-share-pill-icon">f</div> Share on Facebook</div>
+            <div class="blog-share-pill share-li"><div class="blog-share-pill-icon">in</div> Share on LinkedIn</div>
+            <div class="blog-share-pill share-tw"><div class="blog-share-pill-icon">𝕏</div> Share on X</div>
+            <div class="blog-share-pill share-ig"><div class="blog-share-pill-icon">◉</div> Share on Instagram</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div id="pc-cta-wrap" style="display:none"></div>
+
+      <!-- More from blog -->
+      <div class="blog-more">
+        <div class="blog-more-header">
+          <span class="blog-more-title">More from the blog</span>
+          <span class="blog-more-viewall">View all post →</span>
+        </div>
+        <div class="blog-more-cards" id="blog-more-cards">
+          <div class="blog-more-card"><div class="blog-more-card-img"></div><div class="blog-more-card-body"><div class="blog-more-card-tag">Fulfillment Tips</div><div class="blog-more-card-title" style="color:#333">Blog Title</div><div class="blog-more-card-excerpt" style="color:#2a2a2a">Short excerpt here</div></div></div>
+          <div class="blog-more-card"><div class="blog-more-card-img"></div><div class="blog-more-card-body"><div class="blog-more-card-tag">Industry Insights</div><div class="blog-more-card-title" style="color:#333">Blog Title</div><div class="blog-more-card-excerpt" style="color:#2a2a2a">Short excerpt here</div></div></div>
+          <div class="blog-more-card"><div class="blog-more-card-img"></div><div class="blog-more-card-body"><div class="blog-more-card-tag">Ceries Updates</div><div class="blog-more-card-title" style="color:#333">Blog Title</div><div class="blog-more-card-excerpt" style="color:#2a2a2a">Short excerpt here</div></div></div>
+        </div>
+      </div>
+
+      <!-- Newsletter -->
+      <div class="blog-newsletter">
+        <div class="blog-newsletter-title">Keep up with the latest from Ceries</div>
+        <div class="blog-newsletter-sub">Get email, rounding up our latest articles that feature the latest tips to improve logistics.</div>
+        <div class="blog-newsletter-form">
+          <div class="blog-newsletter-input">Enter your email address</div>
+          <div class="blog-newsletter-btn">Subscribe</div>
+        </div>
+      </div>
+
+    </div><!-- /post-card -->
+  </div><!-- /preview-center -->
+
+</div><!-- /preview-panel -->
+</div><!-- /layout -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// BLOG 1 DATA
+// ═══════════════════════════════════════════════════════════════
+var BLOG1 = {
+  postTitle: 'Ceries OMS: How We Manage the Full Order Lifecycle',
+  titleEmphasis: 'Full Order Lifecycle',
+  authorName: 'The Ceries Team',
+  publishDate: 'April 1, 2026',
+  opening: 'Most founders hand off fulfillment expecting to stop thinking about it. Then the emails start. Can you check on order #4821? Did that express shipment go out yesterday? Why is my inventory count off?\n\nFulfillment shouldn\'t work that way. And with the right system, it doesn\'t.\n\nHere\'s exactly how an order moves through Ceries — from the moment it\'s placed to the moment your customer gets a tracking number — and why every step is built the way it is.',
+  closingSubheading: 'The Ceries Order Flow, End to End',
+  closing: 'Every order in — from every channel. Verified, rate-shopped, labeled, tracked, and confirmed back to your storefront. Automatically.\n\nFulfillment should be the part of your business you don\'t have to manage. That\'s what Ceries is built for.',
+  cta: 'Ready to see it in action? Book a demo, request a quote, or learn how Ceries stores, picks, packs, and ships for growing brands.',
+  link1: 'Pick, Pack, Ship: How the Ceries Fulfillment Process Works',
+  link2: 'What Is a 3PL and Why Growing Brands Are Switching to One',
+  link3: '5 Signs Your Brand Has Outgrown In-House Fulfillment',
+  link4: 'How to Choose the Right 3PL Partner for Your eCommerce Brand',
+  link5: 'Inventory Management 101: How to Avoid Stockouts and Overstock',
+  sections: [
+    { heading: 'Orders In — From Every Channel You Sell On', body: 'Your brand doesn\'t live on one platform. You\'re on Shopify. Maybe WhatNot. Maybe you\'re still taking wholesale orders via email. A fulfillment system that only sees one of those channels isn\'t really solving your problem.\n\nBut here\'s the bigger issue most brands don\'t talk about — the systems that do handle multiple channels are often painful to use. Most warehouse management tools are built for warehouse teams, not brand owners. They come loaded with menus, sub-menus, and a learning curve that assumes you have weeks to train on them.\n\nCeries was built differently. We designed it so that both your brand team and your warehouse team can actually use it — without a manual. Fewer buttons, less noise, and every order from every channel visible in one place the moment you log in.', tips: ['Ceries pulls orders from Shopify, Email, and Wix automatically through native integrations. Wholesale and custom orders come in by bulk import or one at a time. For brands that send orders by email, there\'s a structured email-catcher that converts them into real order records — no manual data entry, no copy-paste.'], quotes: [] },
+    { heading: 'Built to Automate the Hard Parts', body: 'Slow fulfillment isn\'t a logistics problem — it\'s a revenue problem. Customers who order before your cutoff expect same-day dispatch.\n\nInside Ceries, there are no workflow bottlenecks between "order received" and "label ready." The system does the routing. The warehouse team does what they\'re actually there to do: pick and pack.\n\nRate shopping without the guesswork. Once your package weights and dimensions are entered, the rate shopper calculates carrier rates automatically — brand by brand, every time.\n\nSplit shipments and stock holds, handled automatically. Live tracking, the second the carrier moves.', tips: [], quotes: ['Most platforms track orders. Ceries tracks what\'s actually in the box — and gives you the paperwork to prove it.'] },
+    { heading: 'Rate Shopping on Every Single Label', body: 'Once an order is verified, Ceries pulls live rates from USPS, UPS, and FedEx and selects the best eligible option automatically. This runs on every shipment, not just the ones someone remembered to check.\n\nBrands on Ceries ship at volume-negotiated carrier rates — the kind of rates only high-volume shippers get access to. You get those rates through Ceries without having to hit that volume yourself.', tips: [], quotes: [] },
+    { heading: 'Storefront Updated. Customer Notified. Done.', body: 'The label prints, and Ceries handles the rest. Inventory is deducted. The fulfillment confirmation goes back to your storefront. Your customer gets their tracking notification — automatically, without anyone logging into a carrier portal or copying a tracking number into a separate system.\n\nEvery tracking status update comes back into Ceries the second the carrier logs it. One place. Live status. No tab switching.', tips: [], quotes: [] },
+    { heading: 'Pack Verification: Know What Left Your Warehouse', body: 'Before any box is sealed, the packer scans every item against the order on a tablet or phone. Wrong SKU? Wrong quantity? Missing item? The system catches it before it ships. Every verification is logged with a timestamp.\n\nWhen a dispute escalates, Ceries can generate a full PDF pack report. It shows exactly what was packed, by whom, and at what time. A clean, exportable record you can put in front of a credit card company, a customer, or your own team.', tips: [], quotes: [] },
+    { heading: 'Returns Handled In the Same System', body: 'Returns are part of the business. The question is whether your system is built for them or just tolerates them.\n\nCeries has a full return flow built in. Return labels generated. Tracking monitored. Condition photos captured and attached directly to the claim through the mobile app, right on the warehouse floor.\n\nExchanges and reshipping run through the same flow. One system, start to finish.', tips: [], quotes: [] }
+  ]
+};
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+var imageStore = {};
+var sectionCount = 0;
+var sectionOrder = [];
+var sectionMeta = {};
+var heroImgPos = 'after';
+var closingImgPos = 'before';
+var featuredPosts = [];
+var featuredCount = 0;
+var featuredOrder = [];
+var dragState = null;
+
+// ═══════════════════════════════════════════════════════════════
+// IMAGE STORE
+// ═══════════════════════════════════════════════════════════════
+function imgSrc(key) { return imageStore[key] || null; }
+
+function handleImg(input, thumbId, wrapId, storeKey) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var src = e.target.result;
+    imageStore[storeKey] = src;
+    var thumb = document.getElementById(thumbId);
+    var wrap  = document.getElementById(wrapId);
+    if (thumb) { thumb.src = src; }
+    if (wrap)  { wrap.classList.add('filled'); }
+    update();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImg(e, thumbId, wrapId, storeKey) {
+  e.stopPropagation();
+  delete imageStore[storeKey];
+  var thumb = document.getElementById(thumbId);
+  var wrap  = document.getElementById(wrapId);
+  if (thumb) thumb.src = '';
+  if (wrap)  wrap.classList.remove('filled');
+  update();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION ENGINE
+// ═══════════════════════════════════════════════════════════════
+function addSection(data) {
+  sectionCount++;
+  var id = sectionCount;
+  sectionOrder.push(id);
+  data = data || {};
+
+  var initTips   = (data.tips   && data.tips.length)   ? data.tips.slice()   : [''];
+  var initQuotes = (data.quotes && data.quotes.length)  ? data.quotes.slice() : [''];
+  var initTQOrder = [];
+  initTips.forEach(function(t, i)   { if (t && t.trim()) initTQOrder.push('tip-' + i); });
+  initQuotes.forEach(function(q, i) { if (q && q.trim()) initTQOrder.push('quote-' + i); });
+
+  sectionMeta[id] = { imgPos: 'after', tips: initTips, quotes: initQuotes, tqOrder: initTQOrder };
+
+  var n = sectionOrder.length;
+  var wrap = document.createElement('div');
+  wrap.className = 'section-block';
+  wrap.id = 'block-s' + id;
+
+  var tipsHTML = '';
+  initTips.forEach(function(t, i)   { tipsHTML   += tipEntryHTML(id, i, t || ''); });
+  var quotesHTML = '';
+  initQuotes.forEach(function(q, i) { quotesHTML += quoteEntryHTML(id, i, q || ''); });
+
+  wrap.innerHTML =
+    '<div class="section-head" onclick="toggle(\'body-s'+id+'\',\'chev-s'+id+'\')">' +
+      '<div class="sect-num">' + n + '</div>' +
+      '<span class="section-head-label">Section ' + n + '</span>' +
+      '<div class="sect-actions">' +
+        '<button class="sect-del" onclick="deleteSection(event,'+id+')" title="Remove section">✕</button>' +
+        '<span class="sect-chevron open" id="chev-s'+id+'">▼</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="section-body open" id="body-s'+id+'">' +
+      '<div class="field"><label>Subheading</label>' +
+        '<input type="text" id="s'+id+'-heading" placeholder="Insert subheading…" oninput="update()">' +
+      '</div>' +
+      '<div class="field"><label>Body Text</label>' +
+        '<textarea id="s'+id+'-body" class="tall" placeholder="Write 150–250 words. Explain a real pain point and how Ceries addresses it…" oninput="update()"></textarea>' +
+      '</div>' +
+      '<div class="field"><label>Section Image <span class="opt">— optional</span></label>' +
+        '<div class="upload-wrap" id="wrap-s'+id+'-img">' +
+          '<input type="file" accept="image/*" onchange="handleImg(this,\'prev-s'+id+'-img\',\'wrap-s'+id+'-img\',\'sec-img-'+id+'\')">' +
+          '<button class="upload-clear" onclick="clearImg(event,\'prev-s'+id+'-img\',\'wrap-s'+id+'-img\',\'sec-img-'+id+'\')">✕</button>' +
+          '<div class="upload-wrap-placeholder"><div style="font-size:18px">🖼</div><p>Click or drag &amp; drop</p></div>' +
+          '<img id="prev-s'+id+'-img" class="upload-thumb" src="" alt="">' +
+        '</div>' +
+        '<div class="img-pos-note">🔁 Hover image in preview to toggle before/after body.</div>' +
+      '</div>' +
+      '<div class="tq-form-area">' +
+        '<div id="tips-container-'+id+'">' + tipsHTML + '</div>' +
+        '<button class="btn-add tip-add" onclick="addTip('+id+')" style="margin-top:6px">+ Add Quick Tip</button>' +
+        '<div id="quotes-container-'+id+'" style="margin-top:6px">' + quotesHTML + '</div>' +
+        '<button class="btn-add quote-add" onclick="addQuote('+id+')" style="margin-top:6px">+ Add Pull Quote</button>' +
+      '</div>' +
+    '</div>';
+
+  document.getElementById('sections-container').appendChild(wrap);
+
+  if (data.heading) document.getElementById('s'+id+'-heading').value = data.heading;
+  if (data.body)    document.getElementById('s'+id+'-body').value    = data.body;
+
+  update();
+  return id;
+}
+
+function tipEntryHTML(sid, idx, val) {
+  return '<div class="opt-box tip-box" id="tip-entry-'+sid+'-'+idx+'">' +
+    '<div class="opt-box-label">' +
+      '<div class="opt-box-label-left">💡 Quick Tip #'+(idx+1)+'</div>' +
+      '<button class="sect-del" onclick="removeTip('+sid+','+idx+')">✕</button>' +
+    '</div>' +
+    '<textarea id="s'+sid+'-tip-'+idx+'" placeholder="Add a tip or callout…" oninput="onTipInput('+sid+','+idx+')">' + esc(val) + '</textarea>' +
+  '</div>';
+}
+
+function quoteEntryHTML(sid, idx, val) {
+  return '<div class="opt-box quote-box" id="quote-entry-'+sid+'-'+idx+'">' +
+    '<div class="opt-box-label">' +
+      '<div class="opt-box-label-left">❝ Pull Quote #'+(idx+1)+'</div>' +
+      '<button class="sect-del" onclick="removeQuote('+sid+','+idx+')">✕</button>' +
+    '</div>' +
+    '<textarea id="s'+sid+'-quote-'+idx+'" placeholder="Add a memorable quote…" oninput="onQuoteInput('+sid+','+idx+')">' + esc(val) + '</textarea>' +
+  '</div>';
+}
+
+function addTip(sid) {
+  var meta = sectionMeta[sid];
+  var tipIdx = meta.tips.length;
+  meta.tips.push('');
+  var container = document.getElementById('tips-container-' + sid);
+  if (!container) return;
+  var div = document.createElement('div');
+  div.innerHTML = tipEntryHTML(sid, tipIdx, '');
+  container.appendChild(div.firstElementChild);
+  refreshTQLabels(sid);
+}
+
+function removeTip(sid, tipIdx) {
+  var meta = sectionMeta[sid];
+  meta.tips[tipIdx] = null;
+  var key = 'tip-' + tipIdx;
+  meta.tqOrder = meta.tqOrder.filter(function(k) { return k !== key; });
+  var entry = document.getElementById('tip-entry-' + sid + '-' + tipIdx);
+  if (entry) entry.remove();
+  refreshTQLabels(sid);
+  update();
+}
+
+function onTipInput(sid, tipIdx) {
+  var el = document.getElementById('s' + sid + '-tip-' + tipIdx);
+  var val = el ? el.value : '';
+  sectionMeta[sid].tips[tipIdx] = val;
+  var key = 'tip-' + tipIdx;
+  var order = sectionMeta[sid].tqOrder;
+  if (val.trim() && order.indexOf(key) === -1) order.push(key);
+  else if (!val.trim()) { var i = order.indexOf(key); if (i > -1) order.splice(i, 1); }
+  update();
+}
+
+function addQuote(sid) {
+  var meta = sectionMeta[sid];
+  var qIdx = meta.quotes.length;
+  meta.quotes.push('');
+  var container = document.getElementById('quotes-container-' + sid);
+  if (!container) return;
+  var div = document.createElement('div');
+  div.innerHTML = quoteEntryHTML(sid, qIdx, '');
+  container.appendChild(div.firstElementChild);
+  refreshTQLabels(sid);
+}
+
+function removeQuote(sid, qIdx) {
+  var meta = sectionMeta[sid];
+  meta.quotes[qIdx] = null;
+  var key = 'quote-' + qIdx;
+  meta.tqOrder = meta.tqOrder.filter(function(k) { return k !== key; });
+  var entry = document.getElementById('quote-entry-' + sid + '-' + qIdx);
+  if (entry) entry.remove();
+  refreshTQLabels(sid);
+  update();
+}
+
+function onQuoteInput(sid, qIdx) {
+  var el = document.getElementById('s' + sid + '-quote-' + qIdx);
+  var val = el ? el.value : '';
+  sectionMeta[sid].quotes[qIdx] = val;
+  var key = 'quote-' + qIdx;
+  var order = sectionMeta[sid].tqOrder;
+  if (val.trim() && order.indexOf(key) === -1) order.push(key);
+  else if (!val.trim()) { var i = order.indexOf(key); if (i > -1) order.splice(i, 1); }
+  update();
+}
+
+function refreshTQLabels(sid) {
+  var tc = document.getElementById('tips-container-' + sid);
+  if (tc) {
+    var tips = tc.querySelectorAll('.opt-box.tip-box');
+    var tNum = 1;
+    tips.forEach(function(box) {
+      var lbl = box.querySelector('.opt-box-label-left');
+      if (lbl) lbl.textContent = '💡 Quick Tip #' + tNum++;
+    });
+  }
+  var qc = document.getElementById('quotes-container-' + sid);
+  if (qc) {
+    var quotes = qc.querySelectorAll('.opt-box.quote-box');
+    var qNum = 1;
+    quotes.forEach(function(box) {
+      var lbl = box.querySelector('.opt-box-label-left');
+      if (lbl) lbl.textContent = '❝ Pull Quote #' + qNum++;
+    });
+  }
+}
+
+function deleteSection(e, id) {
+  e.stopPropagation();
+  if (!confirm('Remove this section?')) return;
+  var idx = sectionOrder.indexOf(id);
+  if (idx > -1) sectionOrder.splice(idx, 1);
+  delete sectionMeta[id];
+  var el = document.getElementById('block-s' + id);
+  if (el) el.remove();
+  renumberSections();
+  update();
+}
+
+function renumberSections() {
+  sectionOrder.forEach(function(id, i) {
+    var block = document.getElementById('block-s' + id);
+    if (!block) return;
+    var num = block.querySelector('.sect-num');
+    var lbl = block.querySelector('.section-head-label');
+    if (num) num.textContent = (i + 1);
+    if (lbl) lbl.textContent = 'Section ' + (i + 1);
+  });
+}
+
+function toggle(bodyId, chevId) {
+  var body = document.getElementById(bodyId);
+  var chev = document.getElementById(chevId);
+  if (!body) return;
+  var open = body.classList.toggle('open');
+  if (chev) chev.classList.toggle('open', open);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// IMAGE POSITION TOGGLE
+// ═══════════════════════════════════════════════════════════════
+function toggleImgPos(sid) {
+  if (sid === 'hero') {
+    heroImgPos = heroImgPos === 'before' ? 'after' : 'before';
+  } else if (sid === 'closing') {
+    closingImgPos = closingImgPos === 'before' ? 'after' : 'before';
+  } else {
+    var meta = sectionMeta[sid];
+    if (meta) meta.imgPos = meta.imgPos === 'before' ? 'after' : 'before';
+  }
+  update();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TIP / QUOTE DRAG & DROP
+// ═══════════════════════════════════════════════════════════════
+function tqDragStart(e, sid, key) {
+  dragState = { sid: sid, key: key };
+  e.dataTransfer.effectAllowed = 'move';
+  e.currentTarget.classList.add('tq-dragging');
+  setTimeout(function() {
+    var sid2 = dragState ? dragState.sid : null;
+    if (!sid2) return;
+    document.querySelectorAll('.tq-drop-zone[data-sid="' + sid2 + '"]').forEach(function(z) { z.classList.add('dz-visible'); });
+  }, 0);
+}
+
+function tqDragEnd(e) {
+  e.currentTarget.classList.remove('tq-dragging');
+  document.querySelectorAll('.tq-drop-zone').forEach(function(z) { z.classList.remove('dz-visible', 'dz-hover'); });
+  dragState = null;
+}
+
+function tqDragOver(e, sid) {
+  if (!dragState || String(dragState.sid) !== String(sid)) return;
+  e.preventDefault();
+  e.currentTarget.classList.add('dz-hover');
+}
+
+function tqDragLeave(e) { e.currentTarget.classList.remove('dz-hover'); }
+
+function tqDrop(e, sid, insertBefore) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('dz-hover', 'dz-visible');
+  if (!dragState || String(dragState.sid) !== String(sid)) return;
+  var key = dragState.key;
+  var meta = sectionMeta[sid];
+  if (!meta) { dragState = null; return; }
+  var order = meta.tqOrder;
+  var fromIdx = order.indexOf(key);
+  if (fromIdx === -1) { dragState = null; return; }
+  order.splice(fromIdx, 1);
+  if (insertBefore === null || insertBefore === 'null' || insertBefore === '') {
+    order.push(key);
+  } else {
+    var toIdx = order.indexOf(insertBefore);
+    if (toIdx === -1) order.push(key);
+    else order.splice(toIdx, 0, key);
+  }
+  dragState = null;
+  update();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FEATURED POSTS
+// ═══════════════════════════════════════════════════════════════
+function addFeaturedPost(data) {
+  featuredCount++;
+  var id = featuredCount;
+  featuredOrder.push(id);
+  data = data || {};
+
+  var container = document.getElementById('featured-posts-container');
+  var wrap = document.createElement('div');
+  wrap.className = 'feat-post-entry';
+  wrap.id = 'fp-' + id;
+  wrap.innerHTML =
+    '<div class="feat-post-entry-head">Post ' + featuredOrder.length +
+      '<button class="sect-del" onclick="removeFeaturedPost(' + id + ')">✕</button>' +
+    '</div>' +
+    '<div class="feat-post-field"><label>Title</label>' +
+      '<input type="text" id="fp-'+id+'-title" placeholder="Blog post title…" oninput="update()" value="' + esc(data.title || '') + '">' +
+    '</div>' +
+    '<div class="feat-post-field"><label>Author</label>' +
+      '<input type="text" id="fp-'+id+'-author" placeholder="Author name…" oninput="update()" value="' + esc(data.author || '') + '">' +
+    '</div>' +
+    '<div class="feat-post-field"><label>Date</label>' +
+      '<input type="text" id="fp-'+id+'-date" placeholder="e.g. Apr 2026" oninput="update()" value="' + esc(data.date || '') + '">' +
+    '</div>' +
+    '<div class="feat-post-field"><label>Excerpt <span style="font-weight:400;color:#bbb;font-size:9px;letter-spacing:0;text-transform:none">— optional</span></label>' +
+      '<textarea id="fp-'+id+'-excerpt" placeholder="Short teaser…" oninput="update()">' + esc(data.excerpt || '') + '</textarea>' +
+    '</div>';
+  container.appendChild(wrap);
+  update();
+}
+
+function removeFeaturedPost(id) {
+  var idx = featuredOrder.indexOf(id);
+  if (idx > -1) featuredOrder.splice(idx, 1);
+  var el = document.getElementById('fp-' + id);
+  if (el) el.remove();
+  featuredOrder.forEach(function(fid, i) {
+    var entry = document.getElementById('fp-' + fid);
+    if (entry) {
+      var head = entry.querySelector('.feat-post-entry-head');
+      if (head) head.childNodes[0].textContent = 'Post ' + (i + 1) + ' ';
+    }
+  });
+  update();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════
+function g(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+
+function esc(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escRaw(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function nl2br(s) {
+  return escRaw(s).replace(/\n\n/g,"</p><p class='pc-p'>").replace(/\n/g,'<br>');
+}
+
+function wrapParas(s) {
+  if (!s) return '';
+  return "<p class='pc-p'>" + nl2br(s) + '</p>';
+}
+
+function renderTitle() {
+  var t = g('postTitle'), em = g('titleEmphasis').trim();
+  if (!t) return '<span class="pc-empty">Your Blog Post Title Goes Here — <span style="color:var(--orange)">Make It Bold</span></span>';
+  if (em && t.includes(em)) {
+    var idx = t.lastIndexOf(em);
+    return escRaw(t.slice(0,idx)) + '<span class="em">' + escRaw(em) + '</span>' + escRaw(t.slice(idx+em.length));
+  }
+  return escRaw(t);
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+function scrollToSection(anchorId) {
+  var el = document.getElementById(anchorId);
+  var container = document.getElementById('preview-center');
+  if (!el || !container) return;
+  var cRect = container.getBoundingClientRect();
+  var eRect = el.getBoundingClientRect();
+  container.scrollBy({ top: eRect.top - cRect.top - 20, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER — MAIN UPDATE
+// ═══════════════════════════════════════════════════════════════
+function update() {
+  renderHero();
+  renderOpening();
+  renderSections();
+  renderClosing();
+  renderCTA();
+  renderReadMore();
+  renderAuthor();
+  renderSidebar();
+  renderMoreFromBlog();
+  renderTOC();
+}
+
+// ── Hero ─────────────────────────────────────────────────────
+function renderHero() {
+  var heroSrc = imgSrc('pc-heroImg');
+  var author  = escRaw(g('authorName')) || 'The Ceries Team';
+  var date    = escRaw(g('publishDate')) || 'April 1, 2026';
+
+  var titleBlock =
+    '<div class="pc-h1" id="pc-title">' + renderTitle() + '</div>' +
+    '<div class="blog-hero-meta">Published on ' + date + ' &nbsp;&nbsp;Written By &nbsp;<strong>' + author + '</strong></div>';
+
+  var imgBlock = '';
+  if (heroSrc) {
+    var btnLabel = heroImgPos === 'before' ? '▼ Move below title' : '▲ Move above title';
+    imgBlock = '<div class="pc-hero-img-block">' +
+      '<img src="' + heroSrc + '" class="pc-hero-img" alt="">' +
+      '<button class="img-pos-btn" onclick="toggleImgPos(\'hero\')">' + btnLabel + '</button>' +
+    '</div>';
+  } else {
+    imgBlock = '<div class="blog-hero-img-placeholder"><span>[FEATURED IMAGE]</span><span class="upload-hint">Upload in Hero form panel →</span></div>';
+  }
+
+  var heroEl = document.getElementById('pc-hero');
+  heroEl.innerHTML = heroImgPos === 'before'
+    ? imgBlock + '<div style="height:28px"></div>' + titleBlock
+    : titleBlock + '<div style="height:24px"></div>' + imgBlock;
+}
+
+// ── Opening ───────────────────────────────────────────────────
+function renderOpening() {
+  var op = g('opening');
+  document.getElementById('pc-opening').innerHTML = op
+    ? wrapParas(op)
+    : '<span class="pc-empty">Hook the reader here. State the problem or question your audience is dealing with…</span>';
+}
+
+// ── Sections ──────────────────────────────────────────────────
+function renderSections() {
+  var html = '';
+  sectionOrder.forEach(function(id) { html += renderSectionHTML(id); });
+  document.getElementById('pc-sections').innerHTML = html;
+}
+
+function renderSectionHTML(id) {
+  var h    = g('s'+id+'-heading');
+  var b    = g('s'+id+'-body');
+  var src  = imgSrc('sec-img-' + id);
+  var meta = sectionMeta[id];
+  if (!meta) return '';
+  var hasTips   = meta.tips.some(function(t)   { return t && t.trim(); });
+  var hasQuotes = meta.quotes.some(function(q) { return q && q.trim(); });
+  if (!h && !b && !src && !hasTips && !hasQuotes) return '';
+
+  var html = '<div class="pc-section" id="pc-sec-' + id + '">';
+
+  if (h) {
+    html += '<div class="blog-section-header">' +
+      '<span class="blog-section-diamond">◆</span>' +
+      '<div class="pc-section-h">' + escRaw(h) + '</div>' +
+    '</div>';
+  }
+
+  if (src && meta.imgPos === 'before') html += renderSectionImgBlock(id, src);
+  if (b) html += '<div class="pc-section-body">' + wrapParas(b) + '</div>';
+  if (src && meta.imgPos !== 'before') html += renderSectionImgBlock(id, src);
+
+  var tqItems = renderTQContainer(id, meta);
+  if (tqItems) html += tqItems;
+
+  html += '</div>';
+  return html;
+}
+
+function renderSectionImgBlock(id, src) {
+  var meta = sectionMeta[id];
+  var btnLabel = meta.imgPos === 'before' ? '▼ Move after body' : '▲ Move before body';
+  return '<div class="pc-img-block">' +
+    '<img src="' + src + '" class="pc-section-img" alt="">' +
+    '<button class="img-pos-btn" onclick="toggleImgPos(' + id + ')">' + btnLabel + '</button>' +
+  '</div>';
+}
+
+function renderTQContainer(id, meta) {
+  var visibleItems = meta.tqOrder.filter(function(key) {
+    if (key.startsWith('tip-')) {
+      var ti = parseInt(key.split('-')[1]);
+      return meta.tips[ti] != null && meta.tips[ti].trim().length > 0;
+    }
+    if (key.startsWith('quote-')) {
+      var qi = parseInt(key.split('-')[1]);
+      return meta.quotes[qi] != null && meta.quotes[qi].trim().length > 0;
+    }
+    return false;
+  });
+  if (visibleItems.length === 0) return '';
+
+  var html = '<div class="tq-container" id="tq-' + id + '">';
+  visibleItems.forEach(function(key) {
+    html += '<div class="tq-drop-zone" data-sid="' + id + '"' +
+      ' ondragover="tqDragOver(event,' + id + ')"' +
+      ' ondragleave="tqDragLeave(event)"' +
+      ' ondrop="tqDrop(event,' + id + ',\'' + escRaw(key) + '\')">' +
+    '</div>';
+    var inner = '';
+    if (key.startsWith('tip-')) {
+      var ti = parseInt(key.split('-')[1]);
+      inner = '<div class="pc-tip"><span class="pc-tip-label">Quick Tip</span>' + nl2br(meta.tips[ti]) + '</div>';
+    } else if (key.startsWith('quote-')) {
+      var qi = parseInt(key.split('-')[1]);
+      inner = '<div class="pc-quote">' + nl2br(meta.quotes[qi]) + '</div>';
+    }
+    html += '<div class="tq-item" draggable="true" data-key="' + escRaw(key) + '" data-sid="' + id + '"' +
+      ' ondragstart="tqDragStart(event,' + id + ',\'' + escRaw(key) + '\')"' +
+      ' ondragend="tqDragEnd(event)">' +
+      '<div class="tq-handle" title="Drag to reorder">⠿</div>' +
+      inner +
+    '</div>';
+  });
+  html += '<div class="tq-drop-zone" data-sid="' + id + '"' +
+    ' ondragover="tqDragOver(event,' + id + ')"' +
+    ' ondragleave="tqDragLeave(event)"' +
+    ' ondrop="tqDrop(event,' + id + ',null)">' +
+  '</div></div>';
+  return html;
+}
+
+// ── Closing (Wrapping Up) ─────────────────────────────────────
+function renderClosing() {
+  var cl    = g('closing');
+  var clSub = g('closingSubheading');
+  var clImg = imgSrc('pc-closingImg-store');
+  var clW   = document.getElementById('pc-closing-wrap');
+
+  if (!cl && !clImg && !clSub) { clW.style.display = 'none'; return; }
+  clW.style.display = '';
+
+  var subheading = clSub || 'Wrapping Up';
+  var html = '<div class="pc-section" id="pc-closing-section">' +
+    '<div class="blog-section-header">' +
+      '<span class="blog-section-diamond">◆</span>' +
+      '<div class="pc-section-h">' + escRaw(subheading) + '</div>' +
+    '</div>';
+
+  if (clImg && closingImgPos === 'before') html += renderClosingImgBlock(clImg);
+  if (cl) html += '<div class="pc-closing-text pc-section-body">' + wrapParas(cl) + '</div>';
+  if (clImg && closingImgPos !== 'before') html += renderClosingImgBlock(clImg);
+
+  html += '</div>';
+  clW.innerHTML = html;
+}
+
+function renderClosingImgBlock(src) {
+  var btnLabel = closingImgPos === 'before' ? '▼ Move after text' : '▲ Move before text';
+  return '<div class="pc-img-block">' +
+    '<img src="' + src + '" class="pc-section-img" alt="" style="margin:12px 0">' +
+    '<button class="img-pos-btn" onclick="toggleImgPos(\'closing\')">' + btnLabel + '</button>' +
+  '</div>';
+}
+
+// ── Author bar ────────────────────────────────────────────────
+function renderAuthor() {
+  var author = g('authorName') || 'The Ceries Team';
+  var date   = g('publishDate') || '';
+  var words  = author.trim().split(/\s+/);
+  var initials = words.length === 1
+    ? words[0].slice(0,2).toUpperCase()
+    : (words[0][0] + words[words.length-1][0]).toUpperCase();
+  var html =
+    '<div class="blog-author-avatar">' + escRaw(initials) + '</div>' +
+    '<div class="blog-author-info">' +
+      '<div class="blog-author-name">by ' + escRaw(author) + '</div>' +
+      (date ? '<div class="blog-author-date">updated by ' + escRaw(author) + ' on ' + escRaw(date) + '</div>' : '') +
+    '</div>';
+  document.getElementById('blog-author-bar').innerHTML = html;
+}
+
+// ── Read More ─────────────────────────────────────────────────
+function renderReadMore() {
+  var links = ['link1','link2','link3','link4','link5'].map(function(l){ return g(l); }).filter(Boolean);
+  var rmW = document.getElementById('pc-readmore');
+  rmW.style.display = links.length ? '' : 'none';
+  document.getElementById('pc-readmore').innerHTML = links.length ? (
+    '<div class="pc-readmore-label">Read More</div>' +
+    links.map(function(l) {
+      return '<div class="pc-link"><span class="pc-link-arrow">→</span>' + escRaw(l) + '</div>';
+    }).join('')
+  ) : '';
+}
+
+// ── CTA ───────────────────────────────────────────────────────
+function renderCTA() {
+  var ct  = g('cta');
+  var ctW = document.getElementById('pc-cta-wrap');
+  ctW.style.display = ct ? '' : 'none';
+  if (!ct) return;
+  ctW.innerHTML =
+    '<div class="blog-cta-eyebrow">Ready to Scale Your Fulfillment?</div>' +
+    '<div class="blog-cta-headline">Let Ceries Handle the Heavy Lifting.</div>' +
+    '<div class="blog-cta-body">' + escRaw(ct) + '</div>' +
+    '<div class="blog-cta-btns">' +
+      '<button class="blog-cta-btn1">Get Started</button>' +
+      '<button class="blog-cta-btn2">Request Demo</button>' +
+    '</div>';
+}
+
+// ── Sidebar (Featured + Latest) ───────────────────────────────
+function renderSidebar() {
+  // Featured — from featuredOrder
+  var featHTML = '';
+  featuredOrder.forEach(function(id) {
+    var title = g('fp-' + id + '-title');
+    var date  = g('fp-' + id + '-date');
+    if (!title) return;
+    featHTML +=
+      '<div class="blog-sb-card">' +
+        '<div class="blog-sb-card-img"></div>' +
+        '<div class="blog-sb-card-body">' +
+          (date ? '<div class="blog-sb-card-date">' + escRaw(date) + '</div>' : '') +
+          '<div class="blog-sb-card-title">' + escRaw(title) + '</div>' +
+        '</div>' +
+      '</div>';
+  });
+  var featEl = document.getElementById('blog-featured-list');
+  if (featEl) featEl.innerHTML = featHTML || '<div class="blog-sb-empty">Add posts in the sidebar form →</div>';
+
+  // Latest — from read more links
+  var latestHTML = '';
+  ['link1','link2','link3'].forEach(function(l) {
+    var t = g(l);
+    if (t) {
+      latestHTML +=
+        '<div class="blog-sb-card">' +
+          '<div class="blog-sb-card-img"></div>' +
+          '<div class="blog-sb-card-body">' +
+            '<div class="blog-sb-card-title">' + escRaw(t) + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+  });
+  var latestEl = document.getElementById('blog-latest-list');
+  if (latestEl) latestEl.innerHTML = latestHTML || '<div class="blog-sb-empty">Add read-more links →</div>';
+}
+
+// ── More from Blog ────────────────────────────────────────────
+function renderMoreFromBlog() {
+  var tags = ['Fulfillment Tips', 'Industry Insights', 'Ceries Updates'];
+  var html = '';
+  var count = 0;
+  featuredOrder.forEach(function(id) {
+    if (count >= 3) return;
+    var title   = g('fp-' + id + '-title');
+    var excerpt = g('fp-' + id + '-excerpt');
+    if (!title) return;
+    html += '<div class="blog-more-card">' +
+      '<div class="blog-more-card-img"></div>' +
+      '<div class="blog-more-card-body">' +
+        '<div class="blog-more-card-tag">' + tags[count % 3] + '</div>' +
+        '<div class="blog-more-card-title">' + escRaw(title) + '</div>' +
+        (excerpt ? '<div class="blog-more-card-excerpt">' + escRaw(excerpt) + '</div>' : '') +
+      '</div>' +
+    '</div>';
+    count++;
+  });
+  // Fill placeholders if fewer than 3
+  while (count < 3) {
+    html += '<div class="blog-more-card">' +
+      '<div class="blog-more-card-img"></div>' +
+      '<div class="blog-more-card-body">' +
+        '<div class="blog-more-card-tag">' + tags[count] + '</div>' +
+        '<div class="blog-more-card-title" style="color:#2a2a2a">Blog Title</div>' +
+        '<div class="blog-more-card-excerpt" style="color:#222">Short excerpt here</div>' +
+      '</div>' +
+    '</div>';
+    count++;
+  }
+  var el = document.getElementById('blog-more-cards');
+  if (el) el.innerHTML = html;
+}
+
+// ── TOC ───────────────────────────────────────────────────────
+function renderTOC() {
+  var items = [];
+  items.push({ label: 'Hero', anchor: 'pc-hero', fixed: true });
+  items.push({ label: 'Intro', anchor: 'pc-opening', fixed: true });
+
+  sectionOrder.forEach(function(id, i) {
+    var h = g('s'+id+'-heading');
+    items.push({ label: h || 'Section ' + (i+1), anchor: 'pc-sec-' + id, fixed: false });
+  });
+
+  var hasSummary = g('closing') || imgSrc('pc-closingImg-store') || g('closingSubheading');
+  if (hasSummary) {
+    items.push({ label: g('closingSubheading') || 'Wrapping Up', anchor: 'pc-closing-section', fixed: true });
+  }
+  var hasCTA = g('cta');
+  if (hasCTA) items.push({ label: 'CTA', anchor: 'pc-cta-wrap', fixed: true });
+
+  var html = '';
+  items.forEach(function(item, i) {
+    if (i === 2 && items.length > 3) html += '<div class="toc-divider"></div>';
+    html += '<button class="toc-item' + (item.fixed ? ' toc-fixed' : '') + '"' +
+      ' onclick="scrollToSection(\'' + item.anchor + '\')"' +
+      ' title="' + escRaw(item.label) + '">' +
+      escRaw(item.label) +
+    '</button>';
+  });
+  document.getElementById('toc-list').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AUTOFILL
+// ═══════════════════════════════════════════════════════════════
+function autofill() {
+  sectionOrder.slice().forEach(function(id) { var el = document.getElementById('block-s'+id); if (el) el.remove(); });
+  sectionOrder = []; sectionCount = 0; sectionMeta = {};
+  featuredOrder.slice().forEach(function(id) { var el = document.getElementById('fp-'+id); if (el) el.remove(); });
+  featuredOrder = []; featuredCount = 0;
+  document.getElementById('featured-posts-container').innerHTML = '';
+
+  var fixed = ['postTitle','titleEmphasis','authorName','publishDate','opening','closing','closingSubheading','cta','link1','link2','link3','link4','link5'];
+  fixed.forEach(function(key) {
+    var el = document.getElementById(key);
+    if (el && BLOG1[key] !== undefined) el.value = BLOG1[key];
+  });
+
+  BLOG1.sections.forEach(function(s) { addSection(s); });
+
+  var featData = [
+    { title: BLOG1.link1, author: 'The Ceries Team', date: 'Apr 2026', excerpt: 'Third-party logistics can transform how you handle fulfillment at scale.' },
+    { title: BLOG1.link2, author: 'The Ceries Team', date: 'Mar 2026', excerpt: 'As your order volume grows, manual fulfillment creates compounding risk.' },
+    { title: BLOG1.link3, author: 'The Ceries Team', date: 'Feb 2026', excerpt: 'Not all 3PLs are built the same. Here\'s what to look for.' },
+    { title: BLOG1.link4, author: 'The Ceries Team', date: 'Jan 2026', excerpt: 'Managing multi-channel orders doesn\'t have to be complicated.' },
+  ];
+  featData.forEach(function(fp) { addFeaturedPost(fp); });
+
+  heroImgPos = 'after'; closingImgPos = 'before';
+  update();
+  showToast('✓ Blog 1 auto-filled — ' + BLOG1.sections.length + ' sections loaded');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CLEAR ALL
+// ═══════════════════════════════════════════════════════════════
+function clearAll() {
+  if (!confirm('Clear all fields and sections?')) return;
+  sectionOrder.slice().forEach(function(id) { var el = document.getElementById('block-s'+id); if (el) el.remove(); });
+  sectionOrder = []; sectionCount = 0; sectionMeta = {};
+  featuredOrder.slice().forEach(function(id) { var el = document.getElementById('fp-'+id); if (el) el.remove(); });
+  featuredOrder = []; featuredCount = 0;
+  document.getElementById('featured-posts-container').innerHTML = '';
+  document.querySelectorAll('input[type="text"], textarea').forEach(function(el) { el.value = ''; });
+  imageStore = {};
+  document.querySelectorAll('.upload-wrap').forEach(function(w) { w.classList.remove('filled'); });
+  document.querySelectorAll('.upload-thumb').forEach(function(i) { i.src = ''; });
+  heroImgPos = 'after'; closingImgPos = 'before';
+  update();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DOWNLOAD
+// ═══════════════════════════════════════════════════════════════
+function downloadPost() {
+  var heroSrc = imgSrc('pc-heroImg');
+  var sectionsHtml = '';
+
+  sectionOrder.forEach(function(id) {
+    var h = g('s'+id+'-heading'), b = g('s'+id+'-body');
+    var src = imgSrc('sec-img-' + id);
+    var meta = sectionMeta[id];
+    if (!meta) return;
+    var hasTips   = meta.tips.some(function(t)   { return t && t.trim(); });
+    var hasQuotes = meta.quotes.some(function(q) { return q && q.trim(); });
+    if (!h && !b && !src && !hasTips && !hasQuotes) return;
+
+    sectionsHtml += '<section>';
+    if (h) sectionsHtml += '<h2>◆ ' + escRaw(h) + '</h2>';
+    if (src && meta.imgPos === 'before') sectionsHtml += '<img src="' + src + '" alt="">';
+    if (b)   sectionsHtml += '<p>' + escRaw(b).replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>') + '</p>';
+    if (src && meta.imgPos !== 'before') sectionsHtml += '<img src="' + src + '" alt="">';
+
+    meta.tqOrder.forEach(function(key) {
+      if (key.startsWith('tip-')) {
+        var ti = parseInt(key.split('-')[1]);
+        var txt = meta.tips[ti];
+        if (txt && txt.trim()) sectionsHtml += '<div class="tip"><span class="tip-label">Quick Tip</span>' + escRaw(txt).replace(/\n/g,'<br>') + '</div>';
+      } else if (key.startsWith('quote-')) {
+        var qi = parseInt(key.split('-')[1]);
+        var qtxt = meta.quotes[qi];
+        if (qtxt && qtxt.trim()) sectionsHtml += '<blockquote>' + escRaw(qtxt).replace(/\n/g,'<br>') + '</blockquote>';
+      }
+    });
+    sectionsHtml += '</section>';
+  });
+
+  var clSub = g('closingSubheading'), cl = g('closing'), clImg = imgSrc('pc-closingImg-store');
+  var closingHtml = '';
+  if (cl || clImg || clSub) {
+    closingHtml = '<div class="summary"><h2>◆ ' + escRaw(clSub || 'Wrapping Up') + '</h2>';
+    if (clImg && closingImgPos === 'before') closingHtml += '<img src="' + clImg + '" alt="">';
+    if (cl) closingHtml += '<p>' + escRaw(cl).replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>') + '</p>';
+    if (clImg && closingImgPos !== 'before') closingHtml += '<img src="' + clImg + '" alt="">';
+    closingHtml += '</div>';
+  }
+
+  var links = ['link1','link2','link3','link4','link5'].map(function(l){ return g(l); }).filter(Boolean);
+  var author = g('authorName') || 'The Ceries Team';
+  var date   = g('publishDate') || '';
+
+  var out = '<!DOCTYPE html>\n<html lang="en">\n<head>\n' +
+    '<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+    '<title>' + escRaw(g('postTitle')) + '</title>\n' +
+    '<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">\n' +
+    '<style>\n' +
+    '*{box-sizing:border-box;margin:0;padding:0}\n' +
+    'body{font-family:\'Poppins\',sans-serif;background:#0f0f0f;color:#e0e0e0;min-height:100vh}\n' +
+    '.container{max-width:780px;margin:0 auto;padding:48px 24px}\n' +
+    '.eyebrow{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#E8622A;margin-bottom:12px}\n' +
+    'h1{font-size:2.4rem;font-weight:700;line-height:1.13;letter-spacing:-0.03em;color:#fff;margin-bottom:16px}\n' +
+    'h1 .em{color:#E8622A}\n' +
+    'h2{font-size:1rem;font-weight:700;color:#f0f0f0;margin:0 0 12px;display:flex;align-items:center;gap:8px}\n' +
+    '.meta{font-size:11.5px;color:#555;margin-bottom:32px}\n' +
+    '.opening{font-size:14px;line-height:1.8;color:#999;margin-bottom:36px}\n' +
+    'section{margin-bottom:36px}\n' +
+    'p{font-size:13px;line-height:1.8;color:#999;margin-bottom:12px}\n' +
+    '.tip{border:1.5px solid rgba(232,98,42,.5);border-radius:8px;padding:14px 16px;background:rgba(232,98,42,.05);color:#ccc;font-size:12.5px;line-height:1.65;margin:14px 0}\n' +
+    '.tip-label{font-size:8px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#E8622A;display:block;margin-bottom:6px}\n' +
+    'blockquote{border-left:3px solid #E8622A;padding:12px 18px;font-style:italic;font-size:14px;font-weight:500;color:#bbb;background:#1a1a1a;border-radius:0 8px 8px 0;margin:14px 0;line-height:1.6}\n' +
+    '.summary{margin:32px 0}\n' +
+    '.cta{background:#161616;border:1px solid #222;border-radius:12px;padding:36px;margin:32px 0;text-align:left}\n' +
+    '.cta .cta-eye{font-size:8.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#E8622A;margin-bottom:8px}\n' +
+    '.cta h3{font-size:1.6rem;font-weight:700;color:#fff;letter-spacing:-0.02em;margin-bottom:10px}\n' +
+    '.cta p{font-size:13px;color:#666;margin-bottom:18px}\n' +
+    '.cta-btns{display:flex;gap:10px}\n' +
+    '.btn-o{background:#E8622A;color:#fff;font-size:10.5px;font-weight:700;padding:10px 22px;border-radius:6px;text-decoration:none;letter-spacing:.07em;text-transform:uppercase}\n' +
+    '.btn-b{background:transparent;color:#bbb;border:1.5px solid #333;font-size:10.5px;font-weight:700;padding:10px 22px;border-radius:6px;text-decoration:none;letter-spacing:.07em;text-transform:uppercase}\n' +
+    '.readmore{background:#161616;border:1px solid #1e1e1e;border-radius:10px;padding:20px 22px;margin-top:28px}\n' +
+    '.rl{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#444;margin-bottom:12px}\n' +
+    '.readmore a{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid #1e1e1e;font-size:12.5px;color:#888;text-decoration:none;line-height:1.45}\n' +
+    '.readmore a::before{content:"→";color:#E8622A;font-weight:700}\n' +
+    '.readmore a:last-child{border-bottom:none}\n' +
+    'img{width:100%;border-radius:8px;margin:14px 0}\n' +
+    '.author{display:flex;align-items:center;gap:12px;padding:18px 0;border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;margin:28px 0}\n' +
+    '.av{width:44px;height:44px;border-radius:50%;background:#E8622A;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}\n' +
+    '.an{font-size:12.5px;font-weight:600;color:#e0e0e0}\n' +
+    '.ad{font-size:10.5px;color:#444;margin-top:3px}\n' +
+    '</style>\n</head>\n<body>\n<div class="container">\n' +
+    '<div class="eyebrow">Ceries — Fulfillment &amp; OMS</div>\n' +
+    '<h1>' + renderTitle() + '</h1>\n' +
+    '<div class="meta">Published on ' + escRaw(date) + ' &nbsp; Written By <strong>' + escRaw(author) + '</strong></div>\n' +
+    (heroSrc ? '<img src="' + heroSrc + '" alt="" style="border-radius:12px;margin-bottom:32px">\n' : '') +
+    '<div class="opening">' + escRaw(g('opening')).replace(/\n\n/g,'</div><div class="opening">').replace(/\n/g,'<br>') + '</div>\n' +
+    sectionsHtml +
+    closingHtml +
+    (g('cta') ?
+      '<div class="cta"><div class="cta-eye">Ready to Scale Your Fulfillment?</div><h3>Let Ceries Handle the Heavy Lifting.</h3><p>' + escRaw(g('cta')) + '</p><div class="cta-btns"><a href="#" class="btn-o">Get Started</a><a href="#" class="btn-b">Request Demo</a></div></div>\n'
+      : '') +
+    (links.length ? '<div class="readmore"><div class="rl">Read More</div>' + links.map(function(l){ return '<a href="#">' + escRaw(l) + '</a>'; }).join('') + '</div>\n' : '') +
+    '<div class="author"><div class="av">' + escRaw((author.split(' ').map(function(w){return w[0];}).join('').slice(0,2)).toUpperCase()) + '</div><div><div class="an">by ' + escRaw(author) + '</div>' + (date ? '<div class="ad">updated by ' + escRaw(author) + ' on ' + escRaw(date) + '</div>' : '') + '</div></div>\n' +
+    '</div>\n</body>\n</html>';
+
+  var blob = new Blob([out], { type: 'text/html' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (g('postTitle') || 'blog-post').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  showToast('⬇ Post downloaded!');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+(function init() {
+  for (var i = 0; i < 7; i++) addSection();
+  update();
+})();
+</script>
+</body>
+</html>
